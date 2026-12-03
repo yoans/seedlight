@@ -223,6 +223,10 @@
   .dot.reserved { background: var(--amber-2); }
   .dot.sold { background: #4a4039; }
 
+  .thanks { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50; max-width: min(560px, calc(100% - 32px));
+    padding: 16px 20px; border-radius: 14px; background: #241a12; color: #ffecd6; box-shadow: 0 10px 40px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,190,110,.35); }
+  .thanks b { color: #ffbe6e; }
+
   /* ---------- waitlist ---------- */
   .join {
     border-radius: 28px; padding: clamp(28px, 6vw, 72px); position: relative; overflow: hidden;
@@ -418,6 +422,10 @@
         <form id="joinForm" novalidate>
           <label class="f">Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
           <label class="f">Interested in<select name="piece" id="pieceSelect"></select></label>
+          <label class="f">What would a one-of-one lamp like this be worth to you? (optional)<select name="budget">
+            <option value="">Rather not say</option>
+            <option>Under $100</option><option>$100–200</option><option>$200–350</option>
+            <option>$350–600</option><option>$600+</option></select></label>
           <label class="f">Anything else (optional)<textarea name="note" placeholder="A room, a size, a colour of light…"></textarea></label>
           <button class="btn" type="submit" style="justify-self: start">Join the list</button>
           <p class="form-msg" id="formMsg" role="status"></p>
@@ -503,6 +511,8 @@
       <img class="glow" src="${esc(im.glow)}" alt="${esc(p.title)}, lit"${lazy} decoding="async">
     </div>`;
   }
+  // Stripe payment link, tagged with the piece so the order shows which lamp it was
+  const buyUrl = p => p.buy + (p.buy.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(p.id);
   const sizeTxt = p => p.size_mm ? `${Math.max(p.size_mm[0], p.size_mm[1])} × ${p.size_mm[2]} mm` : "";
 
   // ---------------- hero ----------------
@@ -635,6 +645,10 @@
           <div><div class="eyebrow" style="margin-bottom: 8px">Fingerprint</div>
             <button class="fpbtn" data-fp="${esc(p.fingerprint)}" style="word-break: break-all">${esc(p.fingerprint)}</button></div>
           ${p.status === "sold" ? `<p class="fine">This seed is retired. It will never be printed again.</p>`
+            : p.status === "available" && p.buy ? `<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
+                <a class="btn" href="${esc(buyUrl(p))}" data-buy="${esc(p.id)}" rel="noopener">Buy${p.price ? " · " + esc(p.price) : ""}</a>
+                <a class="btn ghost" href="#join" data-request="${esc(p.id)}">Ask a question</a></div>
+                <p class="fine" style="margin: 0">Secure checkout by Stripe. Only one exists: the first completed order gets it.</p>`
             : `<a class="btn" href="#join" data-request="${esc(p.id)}" style="justify-self: start">${p.status === "reserved" ? "Ask to be next" : "Request this piece"}</a>`}
         </div>
       </div>`;
@@ -650,6 +664,8 @@
     $(".close", dlg).onclick = () => dlg.close();
     $$(".fpbtn", dlg).forEach(b => b.onclick = () => navigator.clipboard?.writeText(b.dataset.fp));
     const req = $("[data-request]", dlg);
+    const buy = $("[data-buy]", dlg);
+    if (buy) buy.onclick = () => track("buy_click", { piece: p.id, price: p.price || "" });
     if (req) req.onclick = () => { dlg.close(); $("#pieceSelect").value = p.id; track("request_piece", { piece: p.id }); };
     dlg.showModal();
     track("piece_open", { piece: p.id });
@@ -671,7 +687,7 @@
     msg.className = "form-msg"; msg.textContent = "";
     const email = f.email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = "form-msg err"; msg.textContent = "That email doesn't look right."; f.email.focus(); return; }
-    const data = { email, piece: f.piece.value, note: f.note.value.trim(), source: utm.utm_source || document.referrer || "direct", ...utm };
+    const data = { email, piece: f.piece.value, note: f.note.value.trim(), budget: f.budget.value, source: utm.utm_source || document.referrer || "direct", ...utm };
     const W = S.waitlist || {};
     btn.disabled = true;
     try {
@@ -687,7 +703,7 @@
         msg.textContent = "Preview only: the waitlist isn't connected yet (set waitlist in site.config.js).";
         return;
       }
-      track("waitlist_submit", { piece: data.piece || "any", source: data.source });
+      track("waitlist_submit", { piece: data.piece || "any", budget: data.budget || "none", source: data.source });
       msg.textContent = W.success || "Thank you!";
       f.reset();
     } catch (err) {
@@ -695,6 +711,31 @@
       msg.textContent = "Something went wrong sending that. Please try again in a moment.";
     } finally { btn.disabled = false; }
   };
+
+  // ---------------- funnel signals ----------------
+  // each section reports once per visit when it's actually seen
+  if ("IntersectionObserver" in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && !seen.has(e.target.id)) { seen.add(e.target.id); track("reached", { section: e.target.id }); io.unobserve(e.target); }
+    }), { threshold: 0.35 });
+    ["seeds", "series", "certificate", "registry", "join"].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+  let started = false;
+  $("#joinForm").addEventListener("focusin", () => { if (!started) { started = true; track("waitlist_start"); } });
+  document.addEventListener("click", e => {
+    const a = e.target.closest("#social a"); if (a) track("social_click", { to: a.textContent });
+  });
+  // back from Stripe: set the payment link's "after payment" page to  /?thanks=1
+  if (new URLSearchParams(location.search).has("thanks")) {
+    track("purchase");
+    const t = document.createElement("div");
+    t.className = "thanks";
+    t.innerHTML = `<b>Thank you.</b> Your lamp is yours: we'll email you within a day with its certificate and shipping details.`;
+    document.body.appendChild(t);
+    history.replaceState(null, "", location.pathname);
+    setTimeout(() => t.remove(), 12000);
+  }
 
   // ---------------- faq + footer ----------------
   $("#faqList").innerHTML = (S.faq || []).map(x => `<details><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join("");

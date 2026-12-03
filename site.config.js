@@ -54,6 +54,12 @@ window.SITE = {
           "published in the registry below, so anyone can check that no seed is ever made twice.",
   },
 
+  // ---- selling -------------------------------------------------------
+  //  Each piece for sale gets its own Stripe Payment Link (see LAUNCH.md):
+  //    python site/tools/add_piece.py sell <id> <link> --price "$280"
+  //  In Stripe set the link's "after payment" page to
+  //    https://seedlight.buildbeyondbelief.com/?thanks=1
+
   // ---- waitlist form -------------------------------------------------
   //  provider "none"     : form shows but doesn't send (fine while building)
   //  provider "formspree": make a free form at formspree.io, paste its URL
@@ -72,8 +78,10 @@ window.SITE = {
   //  goatcounter: code   = "yourcode"   (yourcode.goatcounter.com)
   //  umami      : websiteId = "...", src = "https://cloud.umami.is/script.js"
   //  All three are cookie-free, so no cookie banner is needed.
-  //  Events sent: lights_on, lights_off, piece_open, request_piece,
-  //  style_tab, waitlist_submit, map_open (with the piece id).
+  //  Recommended: umami (free up to 100k events/month, shows event details).
+  //  Events sent: reached (section), piece_open, buy_click, purchase,
+  //  request_piece, waitlist_start, waitlist_submit (piece, budget, source),
+  //  lights_on/off, style_tab, social_click.
   analytics: {
     provider: "none",
     domain: "",
@@ -101,6 +109,11 @@ window.SITE = {
          "stays in the public registry." },
     { q: "Can I choose my own seed?",
       a: "Commissions open after Series 01: a seed grown from a word or date that means something to you." },
+    { q: "Shipping and returns",
+      // CHECK THIS before turning on Buy buttons: it's your policy
+      a: "Series 01 ships within the US, packed by hand, within 7 days of purchase, with tracking. " +
+         "If it arrives damaged, send a photo within 48 hours and it will be reprinted from the same seed " +
+         "or refunded. Because each piece is one of one, other returns are accepted within 14 days, unused." },
     { q: "Are the pictures photos?",
       a: "Pieces marked Render are exact renders of the design, made before printing. Photos replace them " +
          "as each lamp is printed." },
