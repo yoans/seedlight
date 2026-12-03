@@ -8,7 +8,8 @@ window.SITE = {
   // ---- brand ---------------------------------------------------------
   brand: "Seedlight",                    // working name: change any time
   tagline: "Lamps grown from a single seed",
-  contactEmail: "",                      // shown in the footer if set
+  contactEmail: "nathaniel@buildbeyondbelief.com",
+  legal: "Seedlight is made by Sagaciasoft, dba Build Beyond Belief.",
 
   // ---- hero ----------------------------------------------------------
   heroTitle: "One equation.<br>One lamp.<br><em>Never again.</em>",
@@ -17,6 +18,14 @@ window.SITE = {
             "its seed is retired for good.",
   heroPiece: "kali-bloom-126",           // id of the piece in the hero (see pieces.js)
   heroCta: "Join the list for Series 01",
+
+  // ---- in the room (scenes made by tools/scenes.py) -------------------
+  room: {
+    piece: "",                           // id to show; "" = the hero piece
+    title: "A sculpture by day.<br><em>A lamp by night.</em>",
+    text: "Shown at true size, {size}. By day it's a carved form on a shelf or sideboard; " +
+          "switch it on and the hidden fractal lights up the room.",
+  },
 
   // ---- the current series -------------------------------------------
   series: {
@@ -80,13 +89,13 @@ window.SITE = {
   //  All three are cookie-free, so no cookie banner is needed.
   //  Recommended: umami (free up to 100k events/month, shows event details).
   //  Events sent: reached (section), piece_open, buy_click, purchase,
-  //  request_piece, waitlist_start, waitlist_submit (piece, budget, source),
+  //  request_piece, waitlist_start, waitlist_submit (piece, source),
   //  lights_on/off, style_tab, social_click.
   analytics: {
-    provider: "none",
+    provider: "umami",
     domain: "",
     code: "",
-    websiteId: "",
+    websiteId: "8e859218-ce5e-4313-8da8-7fcec73fb460",
     src: "",
   },
 

@@ -117,6 +117,20 @@
   .lamp.unlit .glow { opacity: 0 !important; } .lamp.unlit .day { opacity: 1 !important; } .lamp.unlit::before { opacity: 0 !important; }
 
   /* ---------- hero ---------- */
+  /* room scenes: same day/night mechanics as .lamp, filling a 3:2 photo frame */
+  .lamp.room { aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: #0e0b09; }
+  .lamp.room img { object-fit: cover; }
+  .lamp.room::before { display: none; }
+  .room-stage .lamp.room { box-shadow: 0 30px 80px -30px rgba(0,0,0,.8), inset 0 0 0 1px var(--line); }
+  .room-bar { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; margin-top: 18px; }
+  .room-hint { color: var(--muted); font-size: 13px; }
+  .room-hint b { color: var(--ink-2); font-weight: 500; }
+  .thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .thumbs button { all: unset; cursor: pointer; border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); opacity: .7; transition: opacity .3s; }
+  .thumbs button[aria-pressed="true"], .thumbs button:hover { opacity: 1; box-shadow: inset 0 0 0 1px var(--amber); }
+  .thumbs .lamp { aspect-ratio: 3 / 2; border-radius: 0; }
+  .thumbs .cut { aspect-ratio: 3 / 2; display: grid; place-items: center; font: 400 10px/1 var(--mono); letter-spacing: .1em; color: var(--muted); text-transform: uppercase; background: radial-gradient(#1e1712, var(--night)); }
+
   .hero { padding: clamp(40px, 7vw, 90px) 0 clamp(60px, 8vw, 110px); }
   .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
   .hero h1 { font-size: clamp(48px, 8.2vw, 112px); line-height: .95; margin: 22px 0 26px; font-weight: 320; }
@@ -259,6 +273,7 @@
   footer .wrap { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: center; }
   footer .brand { color: var(--ink); }
   footer .soc { display: flex; gap: 18px; margin-left: auto; }
+  footer .legal { flex-basis: 100%; font-size: 12px; opacity: .8; }
 
   /* ---------- piece dialog ---------- */
   dialog {
@@ -268,7 +283,7 @@
   dialog::backdrop { background: rgba(5, 4, 3, .78); backdrop-filter: blur(6px); }
   .dlg { display: grid; grid-template-columns: 1.1fr 1fr; }
   .dlg .visual { position: relative; background: radial-gradient(70% 60% at 50% 45%, #1e1712, var(--night)); padding: 28px; display: grid; gap: 16px; align-content: start; }
-  .dlg .visual .lamp { aspect-ratio: 1; }
+  .dlg .visual .mainvis > .lamp:not(.room) { aspect-ratio: 1; }
   .dlg .visual video { width: 100%; border-radius: 12px; }
   .dlg .info { padding: clamp(22px, 3vw, 36px); display: grid; gap: 18px; align-content: start; }
   .dlg h3 { font-size: 36px; line-height: 1.05; }
@@ -347,6 +362,22 @@
     </div>
   </section>
 
+  <!-- in the room -->
+  <section id="room">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eyebrow">In the room</div>
+        <h2 data-html="room.title"></h2>
+        <p class="lede" id="roomText"></p>
+      </div>
+      <div class="room-stage rv" id="roomStage"></div>
+      <div class="room-bar rv">
+        <div class="tabs" id="roomTabs" role="tablist"></div>
+        <span class="room-hint">Use the <b>Lights</b> switch at the top to see it day and night.</span>
+      </div>
+    </div>
+  </section>
+
   <!-- seeds -->
   <section id="seeds">
     <div class="wrap">
@@ -422,10 +453,6 @@
         <form id="joinForm" novalidate>
           <label class="f">Email<input type="email" name="email" required autocomplete="email" placeholder="you@example.com"></label>
           <label class="f">Interested in<select name="piece" id="pieceSelect"></select></label>
-          <label class="f">What would a one-of-one lamp like this be worth to you? (optional)<select name="budget">
-            <option value="">Rather not say</option>
-            <option>Under $100</option><option>$100–200</option><option>$200–350</option>
-            <option>$350–600</option><option>$600+</option></select></label>
           <label class="f">Anything else (optional)<textarea name="note" placeholder="A room, a size, a colour of light…"></textarea></label>
           <button class="btn" type="submit" style="justify-self: start">Join the list</button>
           <p class="form-msg" id="formMsg" role="status"></p>
@@ -449,6 +476,7 @@
     <a class="brand" href="#top"><i></i><span data-text="brand"></span></a>
     <span data-text="tagline"></span>
     <span id="contact"></span>
+    <span class="legal" data-text="legal"></span>
     <div class="soc" id="social"></div>
   </div>
 </footer>
@@ -513,6 +541,15 @@
   }
   // Stripe payment link, tagged with the piece so the order shows which lamp it was
   const buyUrl = p => p.buy + (p.buy.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(p.id);
+  const SCENE_NAMES = { sideboard: "Sideboard", gallery: "Plinth", study: "Shelf" };
+  function room(p, name, cls = "", eager = false) {
+    const sc = (p.images.scenes || {})[name]; if (!sc) return "";
+    const lazy = eager ? "" : ' loading="lazy"';
+    return `<div class="lamp room ${cls}">
+      <img class="day" src="${esc(sc.day)}" alt="${esc(p.title)} on a ${esc((SCENE_NAMES[name] || name).toLowerCase())}, daytime"${lazy} decoding="async">
+      <img class="glow" src="${esc(sc.night)}" alt="${esc(p.title)} lit at night"${lazy} decoding="async">
+    </div>`;
+  }
   const sizeTxt = p => p.size_mm ? `${Math.max(p.size_mm[0], p.size_mm[1])} × ${p.size_mm[2]} mm` : "";
 
   // ---------------- hero ----------------
@@ -523,6 +560,24 @@
     $("#heroStage").style.cursor = "pointer";
     $("#heroStage").onclick = () => openPiece(hero.id);
   }
+
+  // ---------------- in the room ----------------
+  const R = S.room || {};
+  const roomPiece = byId(R.piece) || hero;
+  const roomNames = Object.keys((roomPiece && roomPiece.images.scenes) || {});
+  if (roomNames.length) {
+    $("#roomText").textContent = (R.text || "").replace("{size}", sizeTxt(roomPiece));
+    const showRoom = (n, user) => {
+      $("#roomStage").innerHTML = room(roomPiece, n, "", true);
+      $("#roomStage .lamp").style.cursor = "pointer";
+      $("#roomStage .lamp").onclick = () => openPiece(roomPiece.id);
+      $$("#roomTabs .tab").forEach(t => t.setAttribute("aria-selected", t.dataset.room === n));
+      if (user) track("room_tab", { room: n });
+    };
+    $("#roomTabs").innerHTML = roomNames.map(n => `<button class="tab" role="tab" data-room="${n}">${SCENE_NAMES[n] || n}</button>`).join("");
+    $$("#roomTabs .tab").forEach(t => t.onclick = () => showRoom(t.dataset.room, true));
+    showRoom(roomNames[0]);
+  } else $("#room").remove();
 
   // ---------------- lights ----------------
   const root = document.documentElement;
@@ -625,7 +680,11 @@
       <button class="close" aria-label="Close">×</button>
       <div class="dlg">
         <div class="visual">
-          ${lamp(p, "", true)}
+          <div class="mainvis">${lamp(p, "", true)}</div>
+          ${Object.keys(im.scenes || {}).length ? `<div class="thumbs">
+            <button aria-pressed="true" data-v=""><div class="cut">The piece</div></button>
+            ${Object.keys(im.scenes).map(n => `<button aria-pressed="false" data-v="${n}" title="${SCENE_NAMES[n] || n}">${room(p, n)}</button>`).join("")}
+          </div>` : ""}
           <button class="switch mini-switch" aria-pressed="false"><span class="lbl">This lamp</span><span class="track"><span class="knob"></span></span></button>
           ${im.video ? `<video src="${esc(im.video)}" autoplay muted loop playsinline></video>` : ""}
         </div>
@@ -652,7 +711,15 @@
             : `<a class="btn" href="#join" data-request="${esc(p.id)}" style="justify-self: start">${p.status === "reserved" ? "Ask to be next" : "Request this piece"}</a>`}
         </div>
       </div>`;
-    const lp = $(".lamp", dlg), sw = $(".mini-switch", dlg);
+    let lp = $(".mainvis .lamp", dlg);
+    const sw = $(".mini-switch", dlg);
+    $$(".thumbs button", dlg).forEach(b => b.onclick = () => {
+      const keep = lp.classList.contains("lit") ? "lit" : lp.classList.contains("unlit") ? "unlit" : "";
+      $(".mainvis", dlg).innerHTML = b.dataset.v ? room(p, b.dataset.v, keep, true) : lamp(p, keep, true);
+      lp = $(".mainvis .lamp", dlg);
+      $$(".thumbs button", dlg).forEach(x => x.setAttribute("aria-pressed", x === b));
+      if (b.dataset.v) track("room_view", { piece: p.id, room: b.dataset.v });
+    });
     const lit = () => root.dataset.lights === "on" ? !lp.classList.contains("unlit") : lp.classList.contains("lit");
     const paint = () => sw.setAttribute("aria-pressed", lit());
     paint();
@@ -687,7 +754,7 @@
     msg.className = "form-msg"; msg.textContent = "";
     const email = f.email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.className = "form-msg err"; msg.textContent = "That email doesn't look right."; f.email.focus(); return; }
-    const data = { email, piece: f.piece.value, note: f.note.value.trim(), budget: f.budget.value, source: utm.utm_source || document.referrer || "direct", ...utm };
+    const data = { email, piece: f.piece.value, note: f.note.value.trim(), source: utm.utm_source || document.referrer || "direct", ...utm };
     const W = S.waitlist || {};
     btn.disabled = true;
     try {
@@ -703,7 +770,7 @@
         msg.textContent = "Preview only: the waitlist isn't connected yet (set waitlist in site.config.js).";
         return;
       }
-      track("waitlist_submit", { piece: data.piece || "any", budget: data.budget || "none", source: data.source });
+      track("waitlist_submit", { piece: data.piece || "any", source: data.source });
       msg.textContent = W.success || "Thank you!";
       f.reset();
     } catch (err) {

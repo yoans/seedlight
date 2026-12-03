@@ -19,7 +19,22 @@ window.PIECES = [
     "images": {
       "day": "media/cell-glass-118_day.webp",
       "glow": "media/cell-glass-118_glow.webp",
-      "map": "media/cell-glass-118_map.webp"
+      "map": "media/cell-glass-118_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/cell-glass-118_scene_sideboard_day.webp",
+          "night": "media/cell-glass-118_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/cell-glass-118_scene_gallery_day.webp",
+          "night": "media/cell-glass-118_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/cell-glass-118_scene_study_day.webp",
+          "night": "media/cell-glass-118_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/cell-glass-118_checkout.jpg"
     },
     "fingerprint": "aaf96fd827c80009b9a7f34bd932b513450e85ead0feabcdc5ac8b0652c31074",
     "source": "none_flower-to-circle_voronoi_s118_9ee34116.json",
@@ -43,7 +58,22 @@ window.PIECES = [
     "images": {
       "day": "media/cell-glass-41_day.webp",
       "glow": "media/cell-glass-41_glow.webp",
-      "map": "media/cell-glass-41_map.webp"
+      "map": "media/cell-glass-41_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/cell-glass-41_scene_sideboard_day.webp",
+          "night": "media/cell-glass-41_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/cell-glass-41_scene_gallery_day.webp",
+          "night": "media/cell-glass-41_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/cell-glass-41_scene_study_day.webp",
+          "night": "media/cell-glass-41_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/cell-glass-41_checkout.jpg"
     },
     "fingerprint": "8e3c4aba503adee149492cd7313d61782fd87a472fa66fbd3e03c1a53cc32cb1",
     "source": "none_flower-to-circle_voronoi_s118_9ee34116.json",
@@ -67,7 +97,22 @@ window.PIECES = [
     "images": {
       "day": "media/cell-glass-203_day.webp",
       "glow": "media/cell-glass-203_glow.webp",
-      "map": "media/cell-glass-203_map.webp"
+      "map": "media/cell-glass-203_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/cell-glass-203_scene_sideboard_day.webp",
+          "night": "media/cell-glass-203_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/cell-glass-203_scene_gallery_day.webp",
+          "night": "media/cell-glass-203_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/cell-glass-203_scene_study_day.webp",
+          "night": "media/cell-glass-203_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/cell-glass-203_checkout.jpg"
     },
     "fingerprint": "a112783794563dfd661a3be01cc86fdfb7328c01b6392f7975d9c50891e74c5f",
     "source": "none_flower-to-circle_voronoi_s118_9ee34116.json",
@@ -91,7 +136,22 @@ window.PIECES = [
     "images": {
       "day": "media/kali-bloom-126_day.webp",
       "glow": "media/kali-bloom-126_glow.webp",
-      "map": "media/kali-bloom-126_map.webp"
+      "map": "media/kali-bloom-126_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/kali-bloom-126_scene_sideboard_day.webp",
+          "night": "media/kali-bloom-126_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/kali-bloom-126_scene_gallery_day.webp",
+          "night": "media/kali-bloom-126_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/kali-bloom-126_scene_study_day.webp",
+          "night": "media/kali-bloom-126_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/kali-bloom-126_checkout.jpg"
     },
     "fingerprint": "9cd28f19d7777c0bd2199aceddd53e60f01fff17864cb922131106c600445c2c",
     "source": "wave_star-to-flower_kali_s126_c06b14f9.json",
@@ -115,7 +175,22 @@ window.PIECES = [
     "images": {
       "day": "media/kali-bloom-57_day.webp",
       "glow": "media/kali-bloom-57_glow.webp",
-      "map": "media/kali-bloom-57_map.webp"
+      "map": "media/kali-bloom-57_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/kali-bloom-57_scene_sideboard_day.webp",
+          "night": "media/kali-bloom-57_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/kali-bloom-57_scene_gallery_day.webp",
+          "night": "media/kali-bloom-57_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/kali-bloom-57_scene_study_day.webp",
+          "night": "media/kali-bloom-57_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/kali-bloom-57_checkout.jpg"
     },
     "fingerprint": "7f5c9102eed268c253548cc43cbceb856f8db93779875925e787ca9e1286a7fe",
     "source": "wave_star-to-flower_kali_s126_c06b14f9.json",
@@ -139,7 +214,22 @@ window.PIECES = [
     "images": {
       "day": "media/kali-bloom-188_day.webp",
       "glow": "media/kali-bloom-188_glow.webp",
-      "map": "media/kali-bloom-188_map.webp"
+      "map": "media/kali-bloom-188_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/kali-bloom-188_scene_sideboard_day.webp",
+          "night": "media/kali-bloom-188_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/kali-bloom-188_scene_gallery_day.webp",
+          "night": "media/kali-bloom-188_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/kali-bloom-188_scene_study_day.webp",
+          "night": "media/kali-bloom-188_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/kali-bloom-188_checkout.jpg"
     },
     "fingerprint": "3e53e860f458b8c562bac3dd0bae0c2931e20fd3863b6383db05cfbd237bde17",
     "source": "wave_star-to-flower_kali_s126_c06b14f9.json",
@@ -163,7 +253,22 @@ window.PIECES = [
     "images": {
       "day": "media/kaleido-twist-29_day.webp",
       "glow": "media/kaleido-twist-29_glow.webp",
-      "map": "media/kaleido-twist-29_map.webp"
+      "map": "media/kaleido-twist-29_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/kaleido-twist-29_scene_sideboard_day.webp",
+          "night": "media/kaleido-twist-29_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/kaleido-twist-29_scene_gallery_day.webp",
+          "night": "media/kaleido-twist-29_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/kaleido-twist-29_scene_study_day.webp",
+          "night": "media/kaleido-twist-29_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/kaleido-twist-29_checkout.jpg"
     },
     "fingerprint": "3b83894058de5fd7dac8eeb2dee7ac59d6c90dc127313c82a3cc79bc12c83f9b",
     "source": "wave_drop-to-star_kifs_s29_106680a1.json",
@@ -187,7 +292,22 @@ window.PIECES = [
     "images": {
       "day": "media/kaleido-twist-112_day.webp",
       "glow": "media/kaleido-twist-112_glow.webp",
-      "map": "media/kaleido-twist-112_map.webp"
+      "map": "media/kaleido-twist-112_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/kaleido-twist-112_scene_sideboard_day.webp",
+          "night": "media/kaleido-twist-112_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/kaleido-twist-112_scene_gallery_day.webp",
+          "night": "media/kaleido-twist-112_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/kaleido-twist-112_scene_study_day.webp",
+          "night": "media/kaleido-twist-112_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/kaleido-twist-112_checkout.jpg"
     },
     "fingerprint": "4d0e4140b672563421b3b87a99402cdc356e7a7622e0e99709ab15fa5d33e67b",
     "source": "wave_drop-to-star_kifs_s29_106680a1.json",
@@ -211,7 +331,22 @@ window.PIECES = [
     "images": {
       "day": "media/kaleido-twist-164_day.webp",
       "glow": "media/kaleido-twist-164_glow.webp",
-      "map": "media/kaleido-twist-164_map.webp"
+      "map": "media/kaleido-twist-164_map.webp",
+      "scenes": {
+        "sideboard": {
+          "day": "media/kaleido-twist-164_scene_sideboard_day.webp",
+          "night": "media/kaleido-twist-164_scene_sideboard_night.webp"
+        },
+        "gallery": {
+          "day": "media/kaleido-twist-164_scene_gallery_day.webp",
+          "night": "media/kaleido-twist-164_scene_gallery_night.webp"
+        },
+        "study": {
+          "day": "media/kaleido-twist-164_scene_study_day.webp",
+          "night": "media/kaleido-twist-164_scene_study_night.webp"
+        }
+      },
+      "scene_jpg": "media/kaleido-twist-164_checkout.jpg"
     },
     "fingerprint": "dbd942bd0792db195ff3597e1e4e4aae09258fb4b8fdebd9c7852b05d9822225",
     "source": "wave_drop-to-star_kifs_s29_106680a1.json",
