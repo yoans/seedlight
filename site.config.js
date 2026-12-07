@@ -69,6 +69,9 @@ window.SITE = {
   //  In Stripe set the link's "after payment" page to
   //    https://seedlight.buildbeyondbelief.com/?thanks=1
 
+  // shown under the Buy button; keep the price in step with tools/pricing.json -> rgb_upgrade
+  rgbNote: "Comes with a warm white LED base; an RGB colour base is an optional add-on at checkout.",
+
   // ---- waitlist form -------------------------------------------------
   //  provider "none"     : form shows but doesn't send (fine while building)
   //  provider "formspree": make a free form at formspree.io, paste its URL
@@ -76,8 +79,8 @@ window.SITE = {
   //  provider "endpoint" : any service that accepts a JSON POST
   //  provider "mailto"   : opens the visitor's email app, addressed to contactEmail
   waitlist: {
-    provider: "none",
-    url: "",
+    provider: "formspree",
+    url: "https://formspree.io/f/xgayeyyr",
     success: "You're on the list. You'll hear about Series 01 before anyone else.",
   },
 

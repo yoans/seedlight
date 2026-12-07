@@ -118,6 +118,8 @@
 
   /* ---------- hero ---------- */
   /* room scenes: same day/night mechanics as .lamp, filling a 3:2 photo frame */
+  .lamp.photo img { object-fit: cover; border-radius: 14px; }
+  .lamp.photo::before { display: none; }
   .lamp.room { aspect-ratio: 3 / 2; border-radius: 16px; overflow: hidden; background: #0e0b09; }
   .lamp.room img { object-fit: cover; }
   .lamp.room::before { display: none; }
@@ -494,6 +496,8 @@
   const get = path => path.split(".").reduce((o, k) => o?.[k], S);
   const byId = id => P.find(p => p.id === id);
   const STATUS = { concept: "Render", available: "Available", reserved: "Reserved", sold: "Retired" };
+  // a printed, photographed piece that isn't on sale yet is "Printed", not "Render"
+  const label = p => p.status === "concept" && p.images.photo && p.images.photo_lit ? "Printed" : (STATUS[p.status] || p.status);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------------- analytics ----------------
@@ -530,24 +534,34 @@
   $("#seriesBlurb").textContent = ser.blurb || "";
 
   // ---------------- lamp markup ----------------
+  // real photos (a lit + unlit pair from the same spot) replace the renders when present
+  const hasPhotos = p => !!(p.images.photo && p.images.photo_lit);
   function lamp(p, cls = "", eager = false) {
-    const im = p.images || {};
-    const unlit = im.photo || im.day;
+    const im = p.images || {}, alt = p.alt || {};
+    const ph = hasPhotos(p);
     const lazy = eager ? "" : ' loading="lazy"';
-    return `<div class="lamp ${cls}">
-      <img class="day" src="${esc(unlit)}" alt="${esc(p.title)}, unlit"${lazy} decoding="async">
-      <img class="glow" src="${esc(im.glow)}" alt="${esc(p.title)}, lit"${lazy} decoding="async">
+    return `<div class="lamp ${ph ? "photo" : ""} ${cls}">
+      <img class="day" src="${esc(ph ? im.photo : im.day)}" alt="${esc(alt.unlit || p.title + ", unlit")}"${lazy} decoding="async">
+      <img class="glow" src="${esc(ph ? im.photo_lit : im.glow)}" alt="${esc(alt.lit || p.title + ", lit")}"${lazy} decoding="async">
     </div>`;
   }
   // Stripe payment link, tagged with the piece so the order shows which lamp it was
   const buyUrl = p => p.buy + (p.buy.includes("?") ? "&" : "?") + "client_reference_id=" + encodeURIComponent(p.id);
   const SCENE_NAMES = { sideboard: "Sideboard", gallery: "Plinth", study: "Shelf" };
-  function room(p, name, cls = "", eager = false) {
-    const sc = (p.images.scenes || {})[name]; if (!sc) return "";
+  // every room a piece has: the room library first (AI rooms, your own photos), then the painted ones
+  function views(p) {
+    const im = p.images || {};
+    return [
+      ...Object.entries(im.rooms || {}).map(([k, r]) => ({ key: "r:" + k, label: r.label || k, rgb: r.rgb, day: r.day, night: r.night })),
+      ...Object.entries(im.scenes || {}).map(([k, r]) => ({ key: "s:" + k, label: SCENE_NAMES[k] || k, day: r.day, night: r.night })),
+    ];
+  }
+  function room(p, key, cls = "", eager = false) {
+    const v = views(p).find(x => x.key === key); if (!v) return "";
     const lazy = eager ? "" : ' loading="lazy"';
     return `<div class="lamp room ${cls}">
-      <img class="day" src="${esc(sc.day)}" alt="${esc(p.title)} on a ${esc((SCENE_NAMES[name] || name).toLowerCase())}, daytime"${lazy} decoding="async">
-      <img class="glow" src="${esc(sc.night)}" alt="${esc(p.title)} lit at night"${lazy} decoding="async">
+      <img class="day" src="${esc(v.day)}" alt="${esc(p.title)} on a ${esc(v.label.toLowerCase())}, daytime, shown at true size"${lazy} decoding="async">
+      <img class="glow" src="${esc(v.night)}" alt="${esc(p.title)} lit at night${v.rgb ? " with the RGB base" : ""}"${lazy} decoding="async">
     </div>`;
   }
   const sizeTxt = p => p.size_mm ? `${Math.max(p.size_mm[0], p.size_mm[1])} × ${p.size_mm[2]} mm` : "";
@@ -564,7 +578,8 @@
   // ---------------- in the room ----------------
   const R = S.room || {};
   const roomPiece = byId(R.piece) || hero;
-  const roomNames = Object.keys((roomPiece && roomPiece.images.scenes) || {});
+  const roomViews = roomPiece ? views(roomPiece) : [];
+  const roomNames = roomViews.map(v => v.key);
   if (roomNames.length) {
     $("#roomText").textContent = (R.text || "").replace("{size}", sizeTxt(roomPiece));
     const showRoom = (n, user) => {
@@ -574,7 +589,7 @@
       $$("#roomTabs .tab").forEach(t => t.setAttribute("aria-selected", t.dataset.room === n));
       if (user) track("room_tab", { room: n });
     };
-    $("#roomTabs").innerHTML = roomNames.map(n => `<button class="tab" role="tab" data-room="${n}">${SCENE_NAMES[n] || n}</button>`).join("");
+    $("#roomTabs").innerHTML = roomViews.map(v => `<button class="tab" role="tab" data-room="${esc(v.key)}">${esc(v.label)}${v.rgb ? " · RGB" : ""}</button>`).join("");
     $$("#roomTabs .tab").forEach(t => t.onclick = () => showRoom(t.dataset.room, true));
     showRoom(roomNames[0]);
   } else $("#room").remove();
@@ -594,7 +609,7 @@
   const styles = [...new Set(P.map(p => p.style))];
   function showStyle(name, user) {
     $$("#styleTabs .tab").forEach(t => t.setAttribute("aria-selected", t.dataset.style === name));
-    $("#styleBlurb").textContent = (S.styles || {})[name] || "";
+    $("#styleBlurb").textContent = (S.styles || {})[name] || (P.find(p => p.style === name) || {}).style_blurb || "";
     $("#seedRow").innerHTML = P.filter(p => p.style === name).slice(0, 3).map(p => `
       <button class="seedcard" data-open="${esc(p.id)}" style="all: unset; cursor: pointer; display: grid; gap: 16px">
         ${lamp(p)}
@@ -614,7 +629,7 @@
     const list = shown.filter(p => filter === "All" || (filter === "Available" ? p.status === "available" : p.style === filter));
     $("#grid").innerHTML = list.map(p => `
       <button class="card ${p.status}" data-open="${esc(p.id)}">
-        <span class="badge ${p.status}">${STATUS[p.status] || p.status}</span>
+        <span class="badge ${p.status}">${label(p)}</span>
         ${lamp(p)}
         <div class="body">
           <div class="title">${esc(p.title)}</div>
@@ -664,7 +679,7 @@
         <td class="mono">${String(i + 1).padStart(3, "0")}</td>
         <td><a href="#" data-open="${esc(p.id)}" style="text-decoration: none">${esc(p.title)}</a></td>
         <td class="mono">${p.seed}</td>
-        <td><span class="dot ${p.status}"></span>${STATUS[p.status] || p.status}${p.sold ? ` · ${esc(p.sold)}` : ""}</td>
+        <td><span class="dot ${p.status}"></span>${label(p)}${p.sold ? ` · ${esc(p.sold)}` : ""}</td>
         <td><button class="fpbtn" data-fp="${esc(p.fingerprint)}" title="Copy the full fingerprint">${esc(p.fingerprint.slice(0, 16))}…</button></td>
       </tr>`).join("")}</tbody>`;
   $$(".fpbtn").forEach(b => b.onclick = async () => {
@@ -681,23 +696,24 @@
       <div class="dlg">
         <div class="visual">
           <div class="mainvis">${lamp(p, "", true)}</div>
-          ${Object.keys(im.scenes || {}).length ? `<div class="thumbs">
+          ${views(p).length || (im.more || []).length ? `<div class="thumbs">
             <button aria-pressed="true" data-v=""><div class="cut">The piece</div></button>
-            ${Object.keys(im.scenes).map(n => `<button aria-pressed="false" data-v="${n}" title="${SCENE_NAMES[n] || n}">${room(p, n)}</button>`).join("")}
+            ${views(p).map(v => `<button aria-pressed="false" data-v="${esc(v.key)}" title="${esc(v.label)}">${room(p, v.key)}</button>`).join("")}
+            ${(im.more || []).map((m, i) => `<button aria-pressed="false" data-photo="${esc(m)}" title="Photo"><div class="lamp room"><img class="day" src="${esc(m)}" alt="Photo ${i + 2} of ${esc(p.title)}" loading="lazy"><img class="glow" src="${esc(m)}" alt=""></div></button>`).join("")}
           </div>` : ""}
           <button class="switch mini-switch" aria-pressed="false"><span class="lbl">This lamp</span><span class="track"><span class="knob"></span></span></button>
           ${im.video ? `<video src="${esc(im.video)}" autoplay muted loop playsinline></video>` : ""}
         </div>
         <div class="info">
-          <span class="badge ${p.status}" style="position: static; justify-self: start">${STATUS[p.status] || p.status}</span>
+          <span class="badge ${p.status}" style="position: static; justify-self: start">${label(p)}</span>
           <h3>${esc(p.title)}</h3>
-          ${p.note ? `<p class="lede" style="margin: 0">${esc(p.note)}</p>` : `<p class="lede" style="margin: 0">${esc((S.styles || {})[p.style] || "")}</p>`}
+          ${p.note ? `<p class="lede" style="margin: 0">${esc(p.note)}</p>` : `<p class="lede" style="margin: 0">${esc((S.styles || {})[p.style] || p.style_blurb || "")}</p>`}
           <dl class="kv">
             <dt>Style</dt><dd>${esc(p.style)}</dd>
             <dt>Seed</dt><dd>${p.seed}</dd>
             <dt>Size</dt><dd>${sizeTxt(p)}</dd>
             ${p.price && p.status !== "sold" ? `<dt>Price</dt><dd>${esc(p.price)}</dd>` : ""}
-            <dt>Images</dt><dd>${im.photo ? "Photo of the printed lamp" : "Exact render, before printing"}</dd>
+            <dt>Images</dt><dd>${hasPhotos(p) ? "Photos of this lamp; rooms shown at true size" : "Exact render, before printing"}</dd>
           </dl>
           <div><div class="eyebrow" style="margin-bottom: 10px">Light map</div>
             <img class="mapimg" src="${esc(im.map)}" alt="Light map"></div>
@@ -707,7 +723,7 @@
             : p.status === "available" && p.buy ? `<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
                 <a class="btn" href="${esc(buyUrl(p))}" data-buy="${esc(p.id)}" rel="noopener">Buy${p.price ? " · " + esc(p.price) : ""}</a>
                 <a class="btn ghost" href="#join" data-request="${esc(p.id)}">Ask a question</a></div>
-                <p class="fine" style="margin: 0">Secure checkout by Stripe. Only one exists: the first completed order gets it.</p>`
+                <p class="fine" style="margin: 0">${esc(S.rgbNote || "")} Secure checkout by Stripe. Only one exists: the first completed order gets it.</p>`
             : `<a class="btn" href="#join" data-request="${esc(p.id)}" style="justify-self: start">${p.status === "reserved" ? "Ask to be next" : "Request this piece"}</a>`}
         </div>
       </div>`;
@@ -715,7 +731,9 @@
     const sw = $(".mini-switch", dlg);
     $$(".thumbs button", dlg).forEach(b => b.onclick = () => {
       const keep = lp.classList.contains("lit") ? "lit" : lp.classList.contains("unlit") ? "unlit" : "";
-      $(".mainvis", dlg).innerHTML = b.dataset.v ? room(p, b.dataset.v, keep, true) : lamp(p, keep, true);
+      $(".mainvis", dlg).innerHTML = b.dataset.photo
+        ? `<div class="lamp room"><img class="day" src="${esc(b.dataset.photo)}" alt=""><img class="glow" src="${esc(b.dataset.photo)}" alt=""></div>`
+        : b.dataset.v ? room(p, b.dataset.v, keep, true) : lamp(p, keep, true);
       lp = $(".mainvis .lamp", dlg);
       $$(".thumbs button", dlg).forEach(x => x.setAttribute("aria-pressed", x === b));
       if (b.dataset.v) track("room_view", { piece: p.id, room: b.dataset.v });
