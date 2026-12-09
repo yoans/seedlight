@@ -116,6 +116,11 @@ window.SITE = {
     { q: "What bulb do I use?",
       a: "LED only (the shade is PLA, which softens around 55 °C). A warm 2700 K LED shows the pattern best. " +
          "Lamps can come with a USB light base." },
+    { q: "Will I see layer lines?",
+      a: "Yes, and that's on purpose. Each lamp is printed in fine layers on my own printer, so up close you'll " +
+         "see the layer lines and one thin vertical seam where each layer starts. They aren't sanded or coated " +
+         "away, because the pattern lives in the wall's thickness, and they're part of why no two are identical. " +
+         "Lit from inside, the pattern is what you notice." },
     { q: "Will anyone else get my lamp?",
       a: "No. Each style + seed is printed once. When it sells, the seed is retired and its fingerprint " +
          "stays in the public registry." },
