@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Sharing previews: edit these three lines when the name is final -->
 <title>Seedlight · Lamps grown from a single seed</title>
-<meta name="description" content="One-of-one lithophane lamps grown from a single fractal seed. Printed once; the seed is retired when sold.">
-<meta property="og:title" content="Seedlight · One equation. One lamp. Never again.">
-<meta property="og:description" content="One-of-one lithophane lamps grown from a single fractal seed. Printed once; the seed is retired when sold.">
+<meta name="description" content="Lithophane lamps grown from a fractal seed, with a pattern hidden in the wall. Pick a numbered design and it's printed for you.">
+<meta property="og:title" content="Seedlight · A pattern hidden in the wall">
+<meta property="og:description" content="Lithophane lamps grown from a fractal seed. Pick a numbered design and it's printed for you.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://seedlight.buildbeyondbelief.com/">
 <meta property="og:image" content="https://seedlight.buildbeyondbelief.com/media/og.jpg">
@@ -199,6 +199,19 @@
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
 
   /* ---------- certificate ---------- */
+  /* ---------- catalog ---------- */
+  .cat-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); }
+  .cat-wrap.has-video { grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); align-items: start; }
+  .cat-video { width: 100%; border-radius: 16px; background: #0e0b09; box-shadow: inset 0 0 0 1px var(--line); position: sticky; top: 90px; }
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: clamp(10px, 1.6vw, 18px); }
+  .cat-card { display: grid; gap: 8px; }
+  .cat-card .lamp { aspect-ratio: 3 / 4; cursor: pointer; }
+  .cat-card .no { font: 400 22px/1 var(--serif); color: var(--amber-2); }
+  .cat-card .sz { font: 400 11px/1.4 var(--mono); color: var(--muted); }
+  .cat-card .acts { display: flex; gap: 10px; flex-wrap: wrap; font: 400 12px/1.4 var(--mono); }
+  .cat-card .acts a { color: var(--text); }
+  .cat-more { justify-self: start; }
+  @media (max-width: 760px) { .cat-wrap.has-video { grid-template-columns: 1fr; } .cat-video { position: static; max-width: 320px; } }
   .cert-wrap { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
   .cert {
     background: linear-gradient(160deg, #1d1712, #120e0b); border-radius: 6px; padding: clamp(20px, 3vw, 34px);
@@ -345,8 +358,7 @@
     <nav class="links">
       <a href="#seeds">Seeds</a>
       <a href="#series">Series</a>
-      <a href="#certificate">Certificate</a>
-      <a href="#registry">Registry</a>
+      <a href="#catalog" id="navCatalog">Catalog</a>
       <a href="#join">Waitlist</a>
     </nav>
     <button class="switch" id="switch" aria-pressed="false" aria-label="Turn the lamps on or off">
@@ -365,7 +377,7 @@
         <p class="lede" data-text="heroText"></p>
         <div class="cta">
           <a class="btn" href="#join" data-text="heroCta"></a>
-          <a class="btn ghost" href="#series">See the pieces</a>
+          <a class="btn ghost" href="#series" id="heroSecondary">See the pieces</a>
         </div>
       </div>
       <div class="stage" id="heroStage"></div>
@@ -377,7 +389,7 @@
     <div class="wrap">
       <div class="cell rv"><div class="num">01 · STYLE</div><h3>A recipe</h3><p>A curated shape, outline and fractal, tuned until it's beautiful in daylight and in the dark.</p></div>
       <div class="cell rv"><div class="num">02 · SEED</div><h3>One number</h3><p>The seed picks one slice through the fractal. Change it by one and the whole light pattern changes.</p></div>
-      <div class="cell rv"><div class="num">03 · ONE</div><h3>One lamp</h3><p>Each style + seed is printed exactly once. When it sells, the seed is retired forever.</p></div>
+      <div class="cell rv"><div class="num">03 · NUMBER</div><h3>Your pick</h3><p>Every design in the catalog has a number. Pick the one you love and it's printed for you.</p></div>
     </div>
   </section>
 
@@ -403,11 +415,28 @@
       <div class="sec-head rv">
         <div class="eyebrow">Same style · different seed</div>
         <h2>The seed is the <em>signature</em>.</h2>
-        <p class="lede">Each style is held fixed and only the seed changes. Every lamp shares a family resemblance, and no two are alike.</p>
+        <p class="lede">Each style is held fixed and only the seed changes. The lamps share a family resemblance, and every seed draws its own light.</p>
       </div>
       <div class="tabs rv" id="styleTabs" role="tablist"></div>
       <p class="style-blurb" id="styleBlurb"></p>
       <div class="seedrow" id="seedRow"></div>
+    </div>
+  </section>
+
+  <!-- catalog: numbered designs (catalog.js, made by the studio's 📸) -->
+  <section id="catalog" style="padding-top: 0" hidden>
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div class="eyebrow">The catalog</div>
+        <h2>Pick a <em>number</em>.</h2>
+        <p class="lede" id="catalogLede"></p>
+      </div>
+      <div class="cat-wrap rv" id="catWrap">
+        <div style="display: grid; gap: 18px">
+          <div class="cat-grid" id="catGrid"></div>
+          <button class="btn ghost cat-more" id="catMore" hidden>Show more</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -428,7 +457,7 @@
   <section id="certificate" style="padding-top: 0">
     <div class="wrap cert-wrap">
       <div class="sec-head rv" style="margin: 0">
-        <div class="eyebrow">Proof of one</div>
+        <div class="eyebrow">In the box</div>
         <h2 data-text="certificate.title"></h2>
         <p class="lede" data-text="certificate.text"></p>
       </div>
@@ -444,19 +473,6 @@
         <h2>Equation, print, <em>light</em>.</h2>
       </div>
       <div class="steps" id="steps"></div>
-    </div>
-  </section>
-
-  <!-- registry -->
-  <section id="registry" style="padding-top: 0">
-    <div class="wrap">
-      <div class="sec-head rv">
-        <div class="eyebrow">Public registry</div>
-        <h2>Every seed, <em>accounted for</em>.</h2>
-        <p class="lede">Every piece and its fingerprint. Retired seeds stay listed for good. Click a fingerprint to copy it.</p>
-      </div>
-      <div class="reg-stats rv" id="regStats"></div>
-      <div class="table-scroll rv"><table id="registryTable"></table></div>
     </div>
   </section>
 
@@ -511,6 +527,7 @@
 
 <script src="site.config.js"></script>
 <script src="pieces.js"></script>
+<script src="catalog.js"></script>
 <script>
 (() => {
   const S = window.SITE || {}, P = window.PIECES || [];
@@ -519,7 +536,7 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const get = path => path.split(".").reduce((o, k) => o?.[k], S);
   const byId = id => P.find(p => p.id === id);
-  const STATUS = { concept: "Render", available: "Available", reserved: "Reserved", sold: "Retired" };
+  const STATUS = { concept: "Render", available: "Available", reserved: "Reserved", sold: "Sold" };
   // a printed, photographed piece that isn't on sale yet is "Printed", not "Render"
   const label = p => p.status === "concept" && p.images.photo && p.images.photo_lit ? "Printed" : (STATUS[p.status] || p.status);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -594,7 +611,7 @@
   const hero = byId(S.heroPiece) || P.find(p => p.status !== "sold") || P[0];
   if (hero) {
     $("#heroStage").innerHTML = lamp(hero, "", true) +
-      `<div class="caption"><b>${esc(hero.style)}</b> · seed ${hero.seed} · ${esc(hero.fingerprint.slice(0, 12))}</div>`;
+      `<div class="caption"><b>${esc(hero.style)}</b> · seed ${hero.seed}</div>`;
     $("#heroStage").style.cursor = "pointer";
     $("#heroStage").onclick = () => openPiece(hero.id);
   }
@@ -676,39 +693,57 @@
   // ---------------- certificate ----------------
   if (hero) {
     $("#cert").innerHTML = `
-      <div class="head"><b>${esc(S.brand)}</b><span>Certificate · 1 of 1</span></div>
+      <div class="head"><b>${esc(S.brand)}</b><span>Light map</span></div>
       <img class="mapimg" src="${esc(hero.images.map)}" alt="Light map of ${esc(hero.title)}" loading="lazy">
       <dl>
         <div><dt>Style</dt><dd>${esc(hero.style)}</dd></div>
         <div><dt>Seed</dt><dd>${hero.seed}</dd></div>
         <div><dt>Series</dt><dd>${String(hero.series || 1).padStart(2, "0")}</dd></div>
-        <div class="fp"><dt>Fingerprint · SHA-256</dt><dd>${esc(hero.fingerprint)}</dd></div>
       </dl>`;
   }
 
   // ---------------- process ----------------
   $("#steps").innerHTML = (S.process || []).map(s => `<div class="step rv"><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`).join("");
 
-  // ---------------- registry ----------------
-  const sorted = [...P].sort((a, b) => (a.added || "").localeCompare(b.added || ""));
-  const retired = P.filter(p => p.status === "sold").length;
-  $("#regStats").innerHTML = `
-    <div>${P.length}<span>pieces</span></div>
-    <div>${retired}<span>seeds retired</span></div>
-    <div>${styles.length}<span>styles</span></div>`;
-  $("#registryTable").innerHTML = `
-    <thead><tr><th>№</th><th>Piece</th><th>Seed</th><th>Status</th><th>Fingerprint</th></tr></thead>
-    <tbody>${sorted.map((p, i) => `
-      <tr>
-        <td class="mono">${String(i + 1).padStart(3, "0")}</td>
-        <td><a href="#" data-open="${esc(p.id)}" style="text-decoration: none">${esc(p.title)}</a></td>
-        <td class="mono">${p.seed}</td>
-        <td><span class="dot ${p.status}"></span>${label(p)}${p.sold ? ` · ${esc(p.sold)}` : ""}</td>
-        <td><button class="fpbtn" data-fp="${esc(p.fingerprint)}" title="Copy the full fingerprint">${esc(p.fingerprint.slice(0, 16))}…</button></td>
-      </tr>`).join("")}</tbody>`;
-  $$(".fpbtn").forEach(b => b.onclick = async () => {
-    try { await navigator.clipboard.writeText(b.dataset.fp); const t = b.textContent; b.textContent = "copied ✓"; setTimeout(() => b.textContent = t, 1200); } catch (e) {}
-  });
+  // ---------------- catalog ----------------
+  // numbered designs from the studio (catalog.js). Someone picks a number; it's printed for them.
+  const C = window.CATALOG || { items: [] }, CI = [...(C.items || [])].reverse();   // newest first
+  if (CI.length) {
+    $("#catalog").hidden = false;
+    $("#heroSecondary").href = "#catalog"; $("#heroSecondary").textContent = "Browse the catalog";
+    const C2 = S.catalog || {};
+    $("#catalogLede").textContent = (C2.text || "").replace("{n}", CI.length).replace(/^1 designs/, "1 design");
+    if (C.video) {
+      $("#catWrap").classList.add("has-video");
+      $("#catWrap").insertAdjacentHTML("beforeend",
+        `<video class="cat-video" src="${esc(C.video)}" autoplay muted loop playsinline preload="metadata" aria-label="Catalog lamps turning, day fading to night"></video>`);
+    }
+    let showN = 24;
+    const order = it => S.etsyUrl ? `<a href="${esc(S.etsyUrl)}" target="_blank" rel="noopener" data-order="${it.no}">Order</a>` : "";
+    const renderCat = () => {
+      $("#catGrid").innerHTML = CI.slice(0, showN).map(it => `
+        <div class="cat-card">
+          ${lamp({ title: it.label, images: { day: it.day, glow: it.night, photo: it.day, photo_lit: it.night } })}
+          <div class="no">${esc(it.label)}</div>
+          ${it.size ? `<div class="sz">${esc(it.size)}</div>` : ""}
+          <div class="acts">${order(it)}<a href="#join" data-ask="${it.no}">Ask about it</a></div>
+        </div>`).join("");
+      $("#catMore").hidden = CI.length <= showN;
+      $$("#catGrid .lamp").forEach(l => {
+        l.onmouseenter = () => l.classList.add("lit");
+        l.onmouseleave = () => l.classList.remove("lit");
+        l.onclick = () => { const on = !l.classList.contains("lit2"); l.classList.toggle("lit2", on); l.classList.toggle("lit", on); };
+      });
+    };
+    renderCat();
+    $("#catMore").onclick = () => { showN += 24; renderCat(); };
+    document.addEventListener("click", e => {
+      const o = e.target.closest("[data-order]");
+      if (o) { track("catalog_order", { no: o.dataset.order }); return; }
+      const a = e.target.closest("[data-ask]");
+      if (a) { $("#pieceSelect").value = "no:" + a.dataset.ask; track("catalog_ask", { no: a.dataset.ask }); }
+    });
+  } else $("#navCatalog").remove();
 
   // ---------------- piece dialog ----------------
   const dlg = $("#piece");
@@ -741,13 +776,12 @@
           </dl>
           <div><div class="eyebrow" style="margin-bottom: 10px">Light map</div>
             <img class="mapimg" src="${esc(im.map)}" alt="Light map"></div>
-          <div><div class="eyebrow" style="margin-bottom: 8px">Fingerprint</div>
-            <button class="fpbtn" data-fp="${esc(p.fingerprint)}" style="word-break: break-all">${esc(p.fingerprint)}</button></div>
-          ${p.status === "sold" ? `<p class="fine">This seed is retired. It will never be printed again.</p>`
+          ${p.status === "sold" ? `<p class="fine">This lamp has sold. Ask and I can print the design again for you.</p>
+                <a class="btn ghost" href="#join" data-request="${esc(p.id)}" style="justify-self: start">Ask for this design</a>`
             : p.status === "available" && p.buy ? `<div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
                 <a class="btn" href="${esc(buyUrl(p))}" data-buy="${esc(p.id)}" rel="noopener">Buy${p.price ? " · " + esc(p.price) : ""}</a>
                 <a class="btn ghost" href="#join" data-request="${esc(p.id)}">Ask a question</a></div>
-                <p class="fine" style="margin: 0">${esc(S.rgbNote || "")} Secure checkout by Stripe. Only one exists: the first completed order gets it.</p>`
+                <p class="fine" style="margin: 0">${esc(S.rgbNote || "")} Secure checkout by Stripe.</p>`
             : `<a class="btn" href="#join" data-request="${esc(p.id)}" style="justify-self: start">${p.status === "reserved" ? "Ask to be next" : "Request this piece"}</a>`}
         </div>
       </div>`;
@@ -771,7 +805,6 @@
       track(on ? "lights_on" : "lights_off", { piece: p.id });
     };
     $(".close", dlg).onclick = () => dlg.close();
-    $$(".fpbtn", dlg).forEach(b => b.onclick = () => navigator.clipboard?.writeText(b.dataset.fp));
     const req = $("[data-request]", dlg);
     const buy = $("[data-buy]", dlg);
     if (buy) buy.onclick = () => track("buy_click", { piece: p.id, price: p.price || "" });
@@ -786,9 +819,9 @@
   });
 
   // ---------------- waitlist ----------------
-  const avail = P.filter(p => p.status !== "sold");
   $("#pieceSelect").innerHTML = `<option value="">Any piece / just keep me posted</option>` +
-    avail.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join("");
+    CI.map(it => `<option value="no:${it.no}">Catalog ${esc(it.label)}</option>`).join("") +
+    P.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join("");
   const utm = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => k.startsWith("utm_")));
   $("#joinForm").onsubmit = async e => {
     e.preventDefault();
@@ -829,7 +862,7 @@
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (e.isIntersecting && !seen.has(e.target.id)) { seen.add(e.target.id); track("reached", { section: e.target.id }); io.unobserve(e.target); }
     }), { threshold: 0.35 });
-    ["seeds", "series", "certificate", "registry", "join"].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
+    ["seeds", "catalog", "series", "certificate", "join"].forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); });
   }
   $("#joinAgain").onclick = () => { $(".join").classList.remove("done"); $("#joinForm").email.focus(); };
   let started = false;
@@ -842,7 +875,7 @@
     track("purchase");
     const t = document.createElement("div");
     t.className = "thanks";
-    t.innerHTML = `<b>Thank you.</b> Your lamp is yours: we'll email you within a day with its certificate and shipping details.`;
+    t.innerHTML = `<b>Thank you for your order.</b> We'll email you within a day with shipping details.`;
     document.body.appendChild(t);
     history.replaceState(null, "", location.pathname);
     setTimeout(() => t.remove(), 12000);

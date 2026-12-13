@@ -12,11 +12,11 @@ window.SITE = {
   legal: "Seedlight is made by Sagaciasoft, dba Build Beyond Belief.",
 
   // ---- hero ----------------------------------------------------------
-  heroTitle: "One equation.<br>One lamp.<br><em>Never again.</em>",
-  heroText: "Every shade is grown from one seed of a mathematical fractal, printed once, " +
-            "and its light pattern only appears when you switch it on. When a lamp is sold, " +
-            "its seed is retired for good.",
-  heroPiece: "kali-bloom-126",           // id of the piece in the hero (see pieces.js)
+  heroTitle: "A pattern hidden<br>in the wall.<br><em>Pick your number.</em>",
+  heroText: "Every shade is grown from a seed of a mathematical fractal, and its light pattern " +
+            "only appears when you switch it on. Pick a numbered design from the catalog and " +
+            "it's printed for you.",
+  heroPiece: "kaleido-twist-164",        // id of the piece in the hero (see pieces.js)
   heroCta: "Join the list for Series 01",
 
   // ---- in the room (scenes made by tools/scenes.py) -------------------
@@ -26,6 +26,15 @@ window.SITE = {
     text: "Shown at true size, {size}. By day it's a carved form on a shelf or sideboard; " +
           "switch it on and the hidden fractal lights up the room.",
   },
+
+  // ---- the catalog (numbers come from the studio's 📸: lamp catalog) ---
+  //  The section shows itself once catalog.js has at least one number.
+  catalog: {
+    text: "{n} designs, each with a number. Hover or tap one to switch it on. " +
+          "Found yours? Order it and put the number in the personalization box, or ask about it.",
+  },
+  // where "Order" goes: the made-to-order Etsy listing ("" hides the Order links)
+  etsyUrl: "https://www.etsy.com/listing/4638375608/fractal-lithophane-lamp-color-changing",
 
   // ---- the current series -------------------------------------------
   series: {
@@ -55,12 +64,11 @@ window.SITE = {
             "so the hidden fractal appears across the whole shade." },
   ],
 
-  // ---- the promise / certificate ------------------------------------
+  // ---- the light map card ---------------------------------------------
   certificate: {
     title: "Every lamp comes with its light map",
-    text: "The wall unrolled flat, exactly as it glows. It's printed on the certificate with the style, " +
-          "seed and fingerprint, a SHA-256 of every setting that shaped the lamp. The fingerprint is " +
-          "published in the registry below, so anyone can check that no seed is ever made twice.",
+    text: "The wall unrolled flat, exactly as it glows, printed on a card with the lamp's style and seed. " +
+          "It ships in the box with your lamp.",
   },
 
   // ---- selling -------------------------------------------------------
@@ -119,18 +127,18 @@ window.SITE = {
     { q: "Will I see layer lines?",
       a: "Yes, and that's on purpose. Each lamp is printed in fine layers on my own printer, so up close you'll " +
          "see the layer lines and one thin vertical seam where each layer starts. They aren't sanded or coated " +
-         "away, because the pattern lives in the wall's thickness, and they're part of why no two are identical. " +
+         "away, because the pattern lives in the wall's thickness. " +
          "Lit from inside, the pattern is what you notice." },
-    { q: "Will anyone else get my lamp?",
-      a: "No. Each style + seed is printed once. When it sells, the seed is retired and its fingerprint " +
-         "stays in the public registry." },
+    { q: "How do I order a design from the catalog?",
+      a: "Every design has a number. Order on Etsy and put the number in the personalization box, " +
+         "or ask about it with the form above. Each lamp is printed to order for you." },
     { q: "Can I choose my own seed?",
       a: "Commissions open after Series 01: a seed grown from a word or date that means something to you." },
     { q: "Shipping and returns",
       // CHECK THIS before turning on Buy buttons: it's your policy
       a: "Series 01 ships within the US, packed by hand, within 7 days of purchase, with tracking. " +
          "If it arrives damaged, send a photo within 48 hours and it will be reprinted from the same seed " +
-         "or refunded. Because each piece is one of one, other returns are accepted within 14 days, unused." },
+         "or refunded. Other returns are accepted within 14 days, unused." },
     { q: "Are the pictures photos?",
       a: "Pieces marked Render are exact renders of the design, made before printing. Photos replace them " +
          "as each lamp is printed." },
